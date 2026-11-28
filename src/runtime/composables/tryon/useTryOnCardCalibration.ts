@@ -15,8 +15,7 @@ import {
 } from '../../utils/tryon-card'
 import {
   ASSUMED_CAMERA_HFOV_DEG,
-  PD_MAX_PITCH_RAD,
-  PD_MAX_YAW_RAD,
+  isFrontalPose,
   irisDiameter,
   pupillaryWidth,
   viewingDistanceMm
@@ -68,9 +67,7 @@ export function useTryOnCardCalibration(options: UseTryOnCardCalibrationOptions)
   function frontal(): boolean {
     const pose = options.pose.value
     return (
-      !!pose &&
-      Math.abs(pose.euler.yaw) <= PD_MAX_YAW_RAD &&
-      Math.abs(pose.euler.pitch) <= PD_MAX_PITCH_RAD
+      !!pose && isFrontalPose(pose.euler.yaw, pose.euler.pitch)
     )
   }
 

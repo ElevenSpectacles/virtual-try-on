@@ -1,3 +1,5 @@
+import { percentile } from './tryon-stats'
+
 export type TryOnTier = 'low' | 'mid' | 'high'
 
 export type TryOnFeature =
@@ -90,8 +92,7 @@ export function resetTierSampler(sampler: TierSampler): void {
 }
 
 export function percentile95(values: readonly number[]): number {
-  const sorted = [...values].sort((a, b) => a - b)
-  return sorted[Math.ceil(0.95 * sorted.length) - 1] ?? 0
+  return percentile(values, 0.95) ?? 0
 }
 
 export function advanceTierSampler(sampler: TierSampler, frameMs: number | null): TierStep | null {

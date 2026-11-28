@@ -114,6 +114,7 @@ Source files carry no comments, so the reasons for non-obvious code live here. B
 | `src/runtime/utils/tryon-card.ts` | [0007](0007-card-calibration.md) |
 | `src/runtime/utils/tryon-contact-occlusion.ts` | [0014](0014-contact-shadows.md) |
 | `src/runtime/utils/tryon-contact-shadow.ts` | [0014](0014-contact-shadows.md) |
+| `src/runtime/utils/tryon-error.ts` | [0002](0002-headless-public-api.md) |
 | `src/runtime/utils/tryon-face-shape.ts` | [0017](0017-fit-and-face-shape.md) |
 | `src/runtime/utils/tryon-fit.ts` | [0017](0017-fit-and-face-shape.md) |
 | `src/runtime/utils/tryon-frame-schedule.ts` | [0004](0004-detection-pipeline.md) |
@@ -131,6 +132,7 @@ Source files carry no comments, so the reasons for non-obvious code live here. B
 | `src/runtime/utils/tryon-room.ts` | [0015](0015-room-lighting.md) |
 | `src/runtime/utils/tryon-seat.ts` | [0009](0009-frame-placement.md) |
 | `src/runtime/utils/tryon-shader.ts` | [0020](0020-verification.md) |
+| `src/runtime/utils/tryon-stats.ts` | [0006](0006-metric-sizing.md), [0016](0016-performance-and-tiers.md) |
 | `src/runtime/utils/tryon-temples.ts` | [0011](0011-temple-fit.md) |
 | `src/runtime/utils/tryon.ts` | [0005](0005-coordinate-conventions.md), [0006](0006-metric-sizing.md), [0008](0008-pose-smoothing.md), [0009](0009-frame-placement.md), [0010](0010-face-occluder.md) |
 | `src/runtime/workers/face-landmarker.worker.ts` | [0003](0003-classic-workers.md) |

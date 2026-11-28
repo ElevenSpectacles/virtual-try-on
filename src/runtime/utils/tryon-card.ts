@@ -1,5 +1,6 @@
 import { distancePdMm } from './tryon-measure'
 import type { NormalizedLandmark } from './tryon'
+import { tryOnMedian } from './tryon-stats'
 
 export const CARD_WIDTH_MM = 85.6
 
@@ -168,12 +169,6 @@ export function startCardCalibration(now: number): CardCalibrationState {
   return { ...IDLE_CARD_CALIBRATION, status: 'detecting', startedAt: now }
 }
 
-function median(values: number[]): number {
-  const sorted = [...values].sort((a, b) => a - b)
-  const mid = sorted.length >> 1
-  return sorted.length % 2 ? sorted[mid]! : (sorted[mid - 1]! + sorted[mid]!) / 2
-}
-
 function halfIqr(values: number[]): number {
   const sorted = [...values].sort((a, b) => a - b)
   const at = (q: number) => sorted[Math.round((sorted.length - 1) * q)]!
@@ -192,10 +187,10 @@ export function updateCardCalibration(
   const distances = plausible
     ? [...state.distances, distanceMm].slice(-CARD_SAMPLES)
     : state.distances
-  const centre = samples.length ? median(samples) : 0
+  const centre = tryOnMedian(samples)
   if (samples.length >= CARD_SAMPLES && halfIqr(samples) / centre <= CARD_MAX_SPREAD) {
     const known = distances.filter((d) => d > 0)
-    const distance = known.length ? median(known) : 0
+    const distance = tryOnMedian(known)
     return {
       ...state,
       status: 'done',

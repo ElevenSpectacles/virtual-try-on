@@ -1,9 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import {
-  METRICS_INTERVAL_MS,
-  createMetricsAccumulator,
-  percentile
-} from '../../../src/runtime/utils/tryon-metrics'
+import { METRICS_INTERVAL_MS, createMetricsAccumulator } from '../../../src/runtime/utils/tryon-metrics'
+import { percentile } from '../../../src/runtime/utils/tryon-stats'
 
 const FRAME_MS = 10
 

@@ -4,10 +4,7 @@ import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import type { OneEuroState } from '../../../utils/tryon'
 import type { TempleRig } from '../../../utils/tryon-temples'
 import { useTryOnModelCache, type TryOnModelCache } from '../useTryOnModelCache'
-
-export function errorMessage(err: unknown): string {
-  return err instanceof Error ? err.message : String(err)
-}
+import { tryOnErrorMessage } from '../../../utils/tryon-error'
 
 export function localBounds(root: Object3D): Box3 {
   root.updateMatrixWorld(true)
@@ -71,7 +68,7 @@ export function useSceneModel(
         modelCache.setActive(src)
         emit.loaded(localBounds(gltf.scene).getSize(new Vector3()).x)
       } catch (err) {
-        if (id === modelLoadId) emit.error(`${src}: ${errorMessage(err)}`)
+        if (id === modelLoadId) emit.error(`${src}: ${tryOnErrorMessage(err)}`)
       }
     },
     { immediate: true }
