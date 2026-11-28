@@ -77,8 +77,7 @@ export function computeMetricBaseScale(
   referenceFaceWidth: number,
   assumedFaceWidthMeters: number = ASSUMED_FACE_WIDTH_METERS
 ): number {
-  if (referenceFaceWidth <= 0 || assumedFaceWidthMeters <= 0) return 1
-  return (referenceFaceWidth * worldPlaneWidth(aspect)) / assumedFaceWidthMeters
+  return computeMetricScaleFromMeasure(aspect, referenceFaceWidth, assumedFaceWidthMeters)
 }
 
 export const ASSUMED_HEAD_DEPTH_METERS = 0.09

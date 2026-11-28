@@ -18,7 +18,7 @@ export const LIGHT_WRAP_STRENGTH = 0.25
 export const LIGHT_WRAP_POWER = 3
 
 export function lightWrapAt(cosTheta: number): number {
-  const c = Math.min(Math.max(Math.abs(cosTheta), 0), 1)
+  const c = Math.min(Math.abs(cosTheta), 1)
   return LIGHT_WRAP_STRENGTH * (1 - c) ** LIGHT_WRAP_POWER
 }
 

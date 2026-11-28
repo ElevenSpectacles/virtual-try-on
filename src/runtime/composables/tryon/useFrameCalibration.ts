@@ -41,6 +41,12 @@ function vector(
   return null
 }
 
+function positiveMm(value: unknown, field: string, problems: string[]): number | null {
+  if (finite(value) && value > 0) return value
+  problems.push(`${field} must be a positive number of millimetres`)
+  return null
+}
+
 export function validateCalibration(
   manifest: TryOnCalibrationFile | null | undefined,
   model: string
@@ -78,17 +84,10 @@ export function validateCalibration(
       }
     }
   }
-  let padSpacingMm: number | null = null
   const pads = entry.pads as { spacingMm?: unknown } | undefined
-  if (pads !== undefined) {
-    if (finite(pads?.spacingMm) && pads.spacingMm > 0) padSpacingMm = pads.spacingMm
-    else problems.push('pads.spacingMm must be a positive number of millimetres')
-  }
-  let frameWidthMm = 0
-  if (entry.frameWidthMm !== undefined) {
-    if (finite(entry.frameWidthMm) && entry.frameWidthMm > 0) frameWidthMm = entry.frameWidthMm
-    else problems.push('frameWidthMm must be a positive number of millimetres')
-  }
+  const padSpacingMm = pads === undefined ? null : positiveMm(pads?.spacingMm, 'pads.spacingMm', problems)
+  const frameWidthMm =
+    entry.frameWidthMm === undefined ? 0 : (positiveMm(entry.frameWidthMm, 'frameWidthMm', problems) ?? 0)
   return {
     calibration: {
       model: typeof entry.model === 'string' ? entry.model : model,
