@@ -1,5 +1,29 @@
 # Changelog
 
+## [5.1.5](https://github.com/ElevenSpectacles/virtual-try-on/compare/v5.1.4...v5.1.5) (2026-11-28)
+
+
+### Documentation
+
+* fix stale and duplicated lines in AGENTS.md ([5407824](https://github.com/ElevenSpectacles/virtual-try-on/commit/540782432545509ef4fd3eca356ac2c4f59f34a5)), closes [#167](https://github.com/ElevenSpectacles/virtual-try-on/issues/167)
+* index scripts/lib/gltf-io.ts under ADR 0019 ([6d90c00](https://github.com/ElevenSpectacles/virtual-try-on/commit/6d90c00a0b0b038ead9faeaded6ed58bb974396e))
+
+
+### Refactoring
+
+* prefix the shared smoothstep helper ([dfbb6be](https://github.com/ElevenSpectacles/virtual-try-on/commit/dfbb6be473527e513284c17ade79b8fded951f36))
+* share percentile, median, error message and frontal-pose helpers ([273549b](https://github.com/ElevenSpectacles/virtual-try-on/commit/273549b6e41ae69d24db09c00464491831576823)), closes [#205](https://github.com/ElevenSpectacles/virtual-try-on/issues/205)
+* share the glTF loader, GLB listing and trim counts in scripts ([7e01f6b](https://github.com/ElevenSpectacles/virtual-try-on/commit/7e01f6b0ceb758e0693333a157da2ce7bd7b8c65)), closes [#205](https://github.com/ElevenSpectacles/virtual-try-on/issues/205)
+* simplify card edges, turn-back, collar slots and loss resets ([bb91908](https://github.com/ElevenSpectacles/virtual-try-on/commit/bb91908c0d9caeffbd0ba27252a9f66e636586b1)), closes [#205](https://github.com/ElevenSpectacles/virtual-try-on/issues/205)
+* simplify the experience composables ([dc3f5fc](https://github.com/ElevenSpectacles/virtual-try-on/commit/dc3f5fccba7b99253a39bfc4ca9eba1941dea26c))
+* simplify the rendering utils ([48908c5](https://github.com/ElevenSpectacles/virtual-try-on/commit/48908c50b2dd7918dedca03cf5475f0c3f800ef7))
+* simplify the scene composables ([fbf49ee](https://github.com/ElevenSpectacles/virtual-try-on/commit/fbf49ee9bba7206f58438e33f44274de9cd0ac96))
+* simplify the scripts ([1837772](https://github.com/ElevenSpectacles/virtual-try-on/commit/1837772addc41d986a257165a3bfd7d95242ca76))
+* simplify the top-level try-on composables ([c947873](https://github.com/ElevenSpectacles/virtual-try-on/commit/c9478734172af460c03c853d13d31dca118db75c))
+* simplify the tracking and fit utils ([14ff932](https://github.com/ElevenSpectacles/virtual-try-on/commit/14ff932b32cb593318196809b2935c4aafa23358))
+* simplify the two components ([a4e24ca](https://github.com/ElevenSpectacles/virtual-try-on/commit/a4e24cad9775593c31f53f7b6ee11ea9261bf8eb))
+* small cleanups in calibration, metric scale and lighting utils ([87e4105](https://github.com/ElevenSpectacles/virtual-try-on/commit/87e4105b270bf046109184f8c2028f2ba7620dca)), closes [#205](https://github.com/ElevenSpectacles/virtual-try-on/issues/205)
+
 ## [5.1.4](https://github.com/ElevenSpectacles/virtual-try-on/compare/v5.1.3...v5.1.4) (2026-11-27)
 
 
