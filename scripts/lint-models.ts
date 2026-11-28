@@ -1,10 +1,8 @@
 #!/usr/bin/env -S npx tsx
-import { readdirSync, statSync } from 'node:fs'
-import { extname, join } from 'node:path'
+import { statSync } from 'node:fs'
+import { join } from 'node:path'
 import { parseArgs } from 'node:util'
-import { NodeIO } from '@gltf-transform/core'
-import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
-import draco3d from 'draco3dgltf'
+import { createGltfIO, listGlbs } from './lib/gltf-io'
 import { countErrors, formatFinding, lintModel } from './lib/model-lint'
 
 async function main() {
@@ -13,11 +11,9 @@ async function main() {
     console.error('Usage: lint-models --input <dir>')
     process.exit(1)
   }
-  const io = new NodeIO()
-    .registerExtensions(ALL_EXTENSIONS)
-    .registerDependencies({ 'draco3d.decoder': await draco3d.createDecoderModule() })
+  const io = await createGltfIO()
   let errors = 0
-  for (const file of readdirSync(values.input).filter((f) => extname(f).toLowerCase() === '.glb').sort()) {
+  for (const file of listGlbs(values.input).sort()) {
     const path = join(values.input, file)
     const findings = lintModel(await io.read(path), { fileSize: statSync(path).size })
     errors += countErrors(findings)

@@ -109,10 +109,12 @@ export interface TrimCounts {
   open: number
 }
 
+const NO_TRIM: Readonly<TrimCounts> = { before: 0, after: 0, capped: 0, open: 0 }
+
 export function trimPrimitive(prim: Primitive, threshold: number): TrimCounts {
   const position = prim.getAttribute('POSITION')
   const index = prim.getIndices()
-  if (!position || !index) return { before: 0, after: 0, capped: 0, open: 0 }
+  if (!position || !index) return { ...NO_TRIM }
   const src = index.getArray()!
   const before = src.length / 3
   const kept: number[] = []
@@ -203,18 +205,14 @@ export async function trimTempleTips(
   document: Document,
   { threshold = 0.105, tiltDegrees = 6 }: { threshold?: number; tiltDegrees?: number } = {}
 ): Promise<TrimResult> {
-  const none = { before: 0, after: 0, capped: 0, open: 0 }
   backfillPrepared(document, { threshold })
-  if (preparedSteps(document).includes('trimmed')) return { skipped: 'already-trimmed', ...none }
+  if (preparedSteps(document).includes('trimmed')) return { skipped: 'already-trimmed', ...NO_TRIM }
   const mesh = templeMesh(document)
-  if (!mesh) return { skipped: 'no-temple-node', ...none }
-  const total = { ...none }
+  if (!mesh) return { skipped: 'no-temple-node', ...NO_TRIM }
+  const total = { ...NO_TRIM }
   for (const prim of mesh.listPrimitives()) {
     const counts = trimPrimitive(prim, threshold)
-    total.before += counts.before
-    total.after += counts.after
-    total.capped += counts.capped
-    total.open += counts.open
+    for (const key of Object.keys(total) as (keyof TrimCounts)[]) total[key] += counts[key]
     tiltPrimitive(prim, tiltDegrees)
   }
   await document.transform(prune())

@@ -1,10 +1,8 @@
 #!/usr/bin/env -S npx tsx
-import { readdirSync, readFileSync } from 'node:fs'
-import { extname, join } from 'node:path'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { parseArgs } from 'node:util'
-import { NodeIO } from '@gltf-transform/core'
-import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
-import draco3d from 'draco3dgltf'
+import { createGltfIO, glbName, listGlbs } from './lib/gltf-io'
 import { parseCalibrationFile } from './lib/calibration'
 import { PANTOSCOPIC_RANGE_DEG, auditTilt } from './lib/tilt'
 import { LENS_MATERIAL_NAME } from '../src/runtime/utils/tryon-lens'
@@ -21,13 +19,11 @@ async function main() {
   const calibration = values.calibration
     ? parseCalibrationFile(JSON.parse(readFileSync(values.calibration, 'utf8')) as unknown)
     : null
-  const io = new NodeIO()
-    .registerExtensions(ALL_EXTENSIONS)
-    .registerDependencies({ 'draco3d.decoder': await draco3d.createDecoderModule() })
+  const io = await createGltfIO()
 
   let failed = 0
-  for (const file of readdirSync(values.input).filter((f) => extname(f).toLowerCase() === '.glb').sort()) {
-    const name = file.replace(/\.glb$/i, '')
+  for (const file of listGlbs(values.input).sort()) {
+    const name = glbName(file)
     const document = await io.read(join(values.input, file))
     const points: number[] = []
     for (const node of document.getRoot().listNodes()) {
