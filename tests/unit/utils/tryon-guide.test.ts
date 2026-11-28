@@ -4,6 +4,7 @@ import {
   GUIDE_DARK_LUMA,
   GUIDE_TURN_BACK_YAW_RAD,
   TRACKING_HOLD_MS,
+  createTrackingLossTimer,
   guideHintFor,
   isHeld,
   type GuideInputs
@@ -69,5 +70,33 @@ describe('isHeld', () => {
     expect(isHeld(1000, 1000 + TRACKING_HOLD_MS - 1)).toBe(true)
     expect(isHeld(1000, 1000 + TRACKING_HOLD_MS)).toBe(false)
     expect(isHeld(null, 0)).toBe(false)
+  })
+})
+
+describe('createTrackingLossTimer', () => {
+  it('stays unexpired through a loss shorter than the reset time', () => {
+    const loss = createTrackingLossTimer(2000)
+    expect(loss.expired(false, 1000)).toBe(false)
+    expect(loss.expired(false, 2999)).toBe(false)
+    expect(loss.expired(true, 2999)).toBe(false)
+  })
+
+  it('expires while the face stays lost past the reset time', () => {
+    const loss = createTrackingLossTimer(2000)
+    expect(loss.expired(false, 1000)).toBe(false)
+    expect(loss.expired(false, 3000)).toBe(true)
+  })
+
+  it('expires once when the face returns after a long loss', () => {
+    const loss = createTrackingLossTimer(2000)
+    loss.expired(false, 1000)
+    expect(loss.expired(true, 3500)).toBe(true)
+    expect(loss.expired(true, 3600)).toBe(false)
+  })
+
+  it('never expires while the face is tracked', () => {
+    const loss = createTrackingLossTimer(2000)
+    expect(loss.expired(true, 0)).toBe(false)
+    expect(loss.expired(true, 10000)).toBe(false)
   })
 })

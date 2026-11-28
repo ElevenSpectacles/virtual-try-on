@@ -118,6 +118,15 @@ the `dark` clip 0.012–0.096. Leaving the hint takes
 
 Current head yaw (radians), or null without a pose.
 
-#### `if (inputs.lastYaw !== null && Math.abs(inputs.lastYaw) >= GUIDE_TURN_BACK_YAW_R`
+#### `turnYaw`
 
-Lost while turned away: the face is still there, just out of range.
+The yaw that decides `turnBack`: the current `yaw` while tracked, and
+`lastYaw` once lost. Lost while turned away: the face is still there, just
+out of range.
+
+#### `createTrackingLossTimer`
+
+Tells a watcher when a tracking loss has lasted `resetAfterMs`, so
+per-person state (PD, face proportions) starts over. The held face
+(useTryOnTrackingHold) goes empty only once per loss, so a long loss is
+also reported when the face comes back.

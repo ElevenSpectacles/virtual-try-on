@@ -69,9 +69,10 @@ detections (same yaw/pitch gate as the PD measurement, since a turned head
 foreshortens the widths) and classifies them with hysteresis. Null until
 FACE_SHAPE_MIN_SAMPLES frames are in.
 
-#### `if (lostAt !== null && performance.now() - lostAt >= resetAfterLossMs) {`
+#### `loss`
 
-A held face goes empty only once per loss: also check on its return.
+Starts the proportions over after `resetAfterLossMs` of loss, also when
+the face comes back (`createTrackingLossTimer`, ADR 0018).
 
 ### `src/runtime/composables/tryon/useTryOnFit.ts`
 

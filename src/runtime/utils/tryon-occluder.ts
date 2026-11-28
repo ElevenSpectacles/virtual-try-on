@@ -19,27 +19,12 @@ const COLLAR_RANGES: ReadonlyArray<readonly [number, number]> = [
   [24, 32]
 ]
 
-interface CollarPoint {
-  landmarkIndex: number
-  backSlot: number
-}
-
-const COLLAR_POINTS: CollarPoint[] = []
+const OVAL_SLOT = new Map<number, number>()
 for (const [start, end] of COLLAR_RANGES) {
-  for (let slot = start; slot <= end; slot++) {
-    COLLAR_POINTS.push({
-      landmarkIndex: FACE_OVAL_INDICES[slot]!,
-      backSlot: COLLAR_POINTS.length
-    })
-  }
+  for (let slot = start; slot <= end; slot++) OVAL_SLOT.set(FACE_OVAL_INDICES[slot]!, OVAL_SLOT.size)
 }
 
-const OVAL_SLOT = new Map(
-  COLLAR_POINTS.map(({ landmarkIndex, backSlot }) => [landmarkIndex, backSlot])
-)
-
-export const FACE_MESH_OCCLUDER_VERTEX_COUNT =
-  FACE_MESH_VERTEX_COUNT + COLLAR_POINTS.length
+export const FACE_MESH_OCCLUDER_VERTEX_COUNT = FACE_MESH_VERTEX_COUNT + OVAL_SLOT.size
 
 function buildCollarIndex(): Uint16Array {
   const triangles: number[] = []

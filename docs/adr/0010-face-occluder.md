@@ -218,7 +218,7 @@ Build the face mesh's world-space vertex positions for this frame, or
 proxy — e.g. pointer/idle mode without a tracked face).
 
 Layout: `FACE_MESH_VERTEX_COUNT` tracked-mesh vertices in landmark order,
-followed by one collar back-vertex per `COLLAR_POINTS` entry (total
+followed by one collar back-vertex per `OVAL_SLOT` entry (total
 `FACE_MESH_OCCLUDER_VERTEX_COUNT`); index via `FACE_MESH_OCCLUDER_INDEX`.
 
 #### `zWorldPerNorm`
