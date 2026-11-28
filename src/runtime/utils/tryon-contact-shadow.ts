@@ -19,15 +19,14 @@ export function contactShadowLight(
   scale: number,
   direction: { x: number; y: number; z: number } = SHADOW_LIGHT_DIRECTION
 ): ContactShadowLight {
-  const d = direction
-  const length = Math.hypot(d.x, d.y, d.z)
+  const length = Math.hypot(direction.x, direction.y, direction.z)
   const distance = SHADOW_LIGHT_DISTANCE_METERS * scale
   const target = { x: framePosition.x, y: framePosition.y, z: framePosition.z ?? 0 }
   return {
     position: {
-      x: target.x + (d.x / length) * distance,
-      y: target.y + (d.y / length) * distance,
-      z: target.z + (d.z / length) * distance
+      x: target.x + (direction.x / length) * distance,
+      y: target.y + (direction.y / length) * distance,
+      z: target.z + (direction.z / length) * distance
     },
     target,
     halfExtent: SHADOW_HALF_EXTENT_METERS * scale,
