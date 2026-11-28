@@ -7,6 +7,7 @@ import {
   landmarkDistance
 } from './tryon'
 import type { NormalizedLandmark } from './tryon'
+import { tryOnMedian } from './tryon-stats'
 
 export const IRIS_DIAMETER_MM = 11.7
 
@@ -102,7 +103,11 @@ export function acceptPdSample({
   pitch: number
   blinking: boolean
 }): boolean {
-  return !blinking && Math.abs(yaw) <= PD_MAX_YAW_RAD && Math.abs(pitch) <= PD_MAX_PITCH_RAD
+  return !blinking && isFrontalPose(yaw, pitch)
+}
+
+export function isFrontalPose(yaw: number, pitch: number): boolean {
+  return Math.abs(yaw) <= PD_MAX_YAW_RAD && Math.abs(pitch) <= PD_MAX_PITCH_RAD
 }
 
 export interface PdEstimate {
@@ -115,13 +120,6 @@ export interface PdEstimate {
   earWidthMm: number
   spread: number
   stable: boolean
-}
-
-function median(values: number[]): number {
-  if (!values.length) return 0
-  const sorted = [...values].sort((a, b) => a - b)
-  const mid = sorted.length >> 1
-  return sorted.length % 2 ? sorted[mid]! : (sorted[mid - 1]! + sorted[mid]!) / 2
 }
 
 export interface PdSample {
@@ -151,9 +149,9 @@ export function updatePdEstimate(
   const distances = [...(estimate?.distances ?? []), distanceMm].slice(-PD_WINDOW)
   const earWidths = [...(estimate?.earWidths ?? []), earWidthMm].slice(-PD_WINDOW)
   const accepted = (estimate?.accepted ?? 0) + 1
-  const near = median(samples)
+  const near = tryOnMedian(samples)
   const spread = near > 0 ? halfInterquartile(samples) / near : 1
-  const distance = median(distances.filter((d) => d > 0))
+  const distance = tryOnMedian(distances.filter((d) => d > 0))
   return {
     samples,
     distances,
@@ -161,7 +159,7 @@ export function updatePdEstimate(
     accepted,
     nearPdMm: near,
     pdMm: distancePdMm(near, distance),
-    earWidthMm: median(earWidths.filter((w) => w > 0)),
+    earWidthMm: tryOnMedian(earWidths.filter((w) => w > 0)),
     spread,
     stable: accepted >= PD_STABLE_SAMPLES && spread <= PD_STABLE_SPREAD
   }

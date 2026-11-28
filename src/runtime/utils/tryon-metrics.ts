@@ -1,4 +1,5 @@
 import { MAX_FRAME_GAP_MS, type TryOnTier } from './tryon-capability'
+import { percentile } from './tryon-stats'
 
 export type TryOnAsset = 'tracker' | 'model' | 'environment'
 
@@ -21,13 +22,6 @@ export interface TryOnMetrics {
   tierChanges: number
   tier: TryOnTier | null
   endedWithoutTrack: boolean
-}
-
-export function percentile(values: readonly number[], q: number): number | null {
-  if (values.length === 0) return null
-  const sorted = [...values].sort((a, b) => a - b)
-  const index = Math.min(sorted.length - 1, Math.max(0, Math.ceil(q * sorted.length) - 1))
-  return sorted[index]!
 }
 
 function round1(value: number): number {

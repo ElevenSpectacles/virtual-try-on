@@ -23,7 +23,7 @@ import {
   downsampleEquirect
 } from '../../../utils/tryon-room'
 import type { RoomSample } from '../useTryOnLighting'
-import { errorMessage } from './useSceneModel'
+import { tryOnErrorMessage } from '../../../utils/tryon-error'
 
 const CAMERA_ENV_INTERVAL_MS = 500
 
@@ -162,7 +162,7 @@ export function useSceneEnvironment(
         )
         showEnvironment(texture, startedAt)
       } catch (err) {
-        if (id === envLoadId) options.error(errorMessage(err))
+        if (id === envLoadId) options.error(tryOnErrorMessage(err))
       }
     },
     { immediate: true }

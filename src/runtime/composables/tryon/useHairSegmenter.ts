@@ -14,6 +14,7 @@ import type {
   HairSegmenterWorkerRequest,
   HairSegmenterWorkerResponse
 } from '../../types/hair-segmenter-worker'
+import { tryOnErrorMessage } from '../../utils/tryon-error'
 
 export interface HairMask {
   data: Uint8Array
@@ -25,10 +26,6 @@ export interface UseHairSegmenterOptions {
   enabled: () => boolean
   mediapipeBasePath?: string | undefined
   modelAssetPath?: string | undefined
-}
-
-function errorMessage(err: unknown): string {
-  return err instanceof Error ? err.message : String(err)
 }
 
 export function useHairSegmenter(
@@ -127,7 +124,7 @@ export function useHairSegmenter(
         ...(options.modelAssetPath !== undefined ? { modelAssetPath: options.modelAssetPath } : {})
       })
     } catch (err) {
-      error.value = errorMessage(err)
+      error.value = tryOnErrorMessage(err)
       terminate()
     } finally {
       loading = false

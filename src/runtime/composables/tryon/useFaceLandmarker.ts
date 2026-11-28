@@ -14,12 +14,9 @@ import type {
   TryOnObserver
 } from '../../types/face-landmarker-worker'
 import type { FaceLandmarkerError } from '../../types/tryon-experience'
+import { tryOnErrorMessage } from '../../utils/tryon-error'
 
 export type { FaceLandmarkerError }
-
-function errorMessage(err: unknown): string {
-  return err instanceof Error ? err.message : String(err)
-}
 
 export interface UseFaceLandmarkerOptions {
   anchorIndices?: readonly number[]
@@ -186,7 +183,7 @@ export function useFaceLandmarker(
     try {
       notify()
     } catch (err) {
-      options.onObserverError?.(observer, errorMessage(err))
+      options.onObserverError?.(observer, tryOnErrorMessage(err))
     }
   }
 
@@ -253,7 +250,7 @@ export function useFaceLandmarker(
         })
       })
     } catch (err) {
-      errorDetail.value ??= errorMessage(err)
+      errorDetail.value ??= tryOnErrorMessage(err)
       error.value = 'load_failed'
       worker.value?.terminate()
       worker.value = null
@@ -331,7 +328,7 @@ export function useFaceLandmarker(
         )
       })
       .catch((err) => {
-        if (pendingRequestId === id) failRequest(id, errorMessage(err))
+        if (pendingRequestId === id) failRequest(id, tryOnErrorMessage(err))
       })
     return id
   }
