@@ -107,7 +107,7 @@ export function findCardEdges(
   }
   const inset = Math.max(2, Math.round(width * 0.012))
 
-  const pairs: CardEdges[] = []
+  let best: CardEdges | null = null
   for (let i = 0; i < peaks.length; i++) {
     for (let j = i + 1; j < peaks.length; j++) {
       const a = peaks[i]!
@@ -117,11 +117,10 @@ export function findCardEdges(
       if (Math.abs(columnMedian(a.x + inset) - columnMedian(b.x - inset)) > CARD_INNER_TOLERANCE) {
         continue
       }
-      pairs.push({ left: a.x, right: b.x, score: Math.min(a.value, b.value) / mean })
+      const score = Math.min(a.value, b.value) / mean
+      if (!best || score > best.score) best = { left: a.x, right: b.x, score }
     }
   }
-  let best: CardEdges | null = null
-  for (const pair of pairs) if (!best || pair.score > best.score) best = pair
   return best && best.score >= CARD_MIN_EDGE_SCORE ? best : null
 }
 

@@ -64,10 +64,10 @@ landmarks: the ratios don't depend on the cover crop). Kept through a
 short tracking loss; started over after PD_RESET_AFTER_LOSS_MS, since it
 may be someone else.
 
-#### `if (lostAt !== null && performance.now() - lostAt >= PD_RESET_AFTER_LOSS_MS) {`
+#### `pdLoss`
 
-The held face (useTryOnTrackingHold) goes empty only once per loss, so
-a long loss is also caught when the face comes back.
+Starts the PD measurement over after `PD_RESET_AFTER_LOSS_MS` of loss,
+also when the face comes back (`createTrackingLossTimer`, ADR 0018).
 
 #### `measurement`
 

@@ -22,14 +22,26 @@ export function guideHintFor(inputs: GuideInputs): TryOnGuideHint | null {
   const darkEdge =
     GUIDE_DARK_LUMA + (inputs.previous === 'tooDark' ? GUIDE_DARK_HYSTERESIS : 0)
   const dark = inputs.luma !== null && inputs.luma < darkEdge
-  if (!inputs.hasFace || !inputs.anchored) {
-    if (inputs.lastYaw !== null && Math.abs(inputs.lastYaw) >= GUIDE_TURN_BACK_YAW_RAD) {
-      return 'turnBack'
+  const lost = !inputs.hasFace || !inputs.anchored
+  const turnYaw = lost ? inputs.lastYaw : inputs.yaw
+  if (turnYaw !== null && Math.abs(turnYaw) >= GUIDE_TURN_BACK_YAW_RAD) return 'turnBack'
+  if (dark) return 'tooDark'
+  return lost ? 'noFace' : 'aligned'
+}
+
+export function createTrackingLossTimer(resetAfterMs: number) {
+  let lostAt: number | null = null
+  return {
+    expired(hasFace: boolean, now: number): boolean {
+      if (!hasFace) {
+        lostAt ??= now
+        return now - lostAt >= resetAfterMs
+      }
+      const expired = lostAt !== null && now - lostAt >= resetAfterMs
+      lostAt = null
+      return expired
     }
-    return dark ? 'tooDark' : 'noFace'
   }
-  if (inputs.yaw !== null && Math.abs(inputs.yaw) >= GUIDE_TURN_BACK_YAW_RAD) return 'turnBack'
-  return dark ? 'tooDark' : 'aligned'
 }
 
 export function isHeld(lastSeenAt: number | null, now: number, holdMs = TRACKING_HOLD_MS): boolean {

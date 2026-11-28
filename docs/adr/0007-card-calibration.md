@@ -159,9 +159,9 @@ short bright texture), then the best pair of peaks between `minFraction`
 and `maxFraction` of the crop width apart (by default, a card's width
 relative to a face in a `cardRegion` crop). Null when nothing card-like.
 
-#### `pairs`
+#### `best`
 
-Every plausible pair, scored by its weaker edge (a card has two). Just
+The highest-scoring plausible pair, scored by its weaker edge (a card has two). Just
 inside both edges is the card itself, so the two inner sides must look
 alike: that rejects a card edge paired with a hairline, the face's
 outline, or the edge of a logo printed on the card (dark inside one

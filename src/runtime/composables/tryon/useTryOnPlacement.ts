@@ -28,6 +28,7 @@ import {
   type FacePose
 } from '../../utils/tryon-pose'
 import { buildFaceMeshOccluderPositions } from '../../utils/tryon-occluder'
+import { createTrackingLossTimer } from '../../utils/tryon-guide'
 import {
   SEAT_MIN_SAMPLES,
   headUpOffset,
@@ -130,17 +131,10 @@ export function useTryOnPlacement(options: UseTryOnPlacementOptions) {
   }
 
   const pdEstimate = shallowRef<PdEstimate | null>(null)
-  let lostAt: number | null = null
+  const pdLoss = createTrackingLossTimer(PD_RESET_AFTER_LOSS_MS)
   watch(options.landmarks, (list) => {
-    if (!list.length) {
-      lostAt ??= performance.now()
-      if (performance.now() - lostAt >= PD_RESET_AFTER_LOSS_MS) pdEstimate.value = null
-      return
-    }
-    if (lostAt !== null && performance.now() - lostAt >= PD_RESET_AFTER_LOSS_MS) {
-      pdEstimate.value = null
-    }
-    lostAt = null
+    if (pdLoss.expired(list.length > 0, performance.now())) pdEstimate.value = null
+    if (!list.length) return
     const pose = options.pose.value
     if (!trueToSize() || !pose || pdEstimate.value?.stable) return
     const aspect = options.mediaAspect.value || 1
