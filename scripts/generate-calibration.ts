@@ -1,12 +1,9 @@
 #!/usr/bin/env -S npx tsx
-import { readdirSync, writeFileSync } from 'node:fs'
-import { extname, join } from 'node:path'
+import { writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { parseArgs } from 'node:util'
-import { NodeIO } from '@gltf-transform/core'
-import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
-import draco3d from 'draco3dgltf'
 import { buildCalibration, type MeasuredModel } from './lib/calibration'
-import { measureModel, readCalibration } from './lib/gltf-io'
+import { createGltfIO, listGlbs, measureModel, readCalibration } from './lib/gltf-io'
 
 function readArgs() {
   const { values } = parseArgs({
@@ -30,13 +27,9 @@ function readArgs() {
 async function main() {
   const { input, output, reference } = readArgs()
 
-  const io = new NodeIO()
-    .registerExtensions(ALL_EXTENSIONS)
-    .registerDependencies({ 'draco3d.decoder': await draco3d.createDecoderModule() })
+  const io = await createGltfIO()
 
-  const files = readdirSync(input)
-    .filter((file) => extname(file).toLowerCase() === '.glb')
-    .sort()
+  const files = listGlbs(input).sort()
   if (files.length === 0) {
     console.error(`No .glb files found in ${input}`)
     process.exit(1)

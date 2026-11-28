@@ -1,12 +1,9 @@
 #!/usr/bin/env -S npx tsx
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
-import { basename, extname, join, resolve } from 'node:path'
+import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { basename, join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
-import { NodeIO } from '@gltf-transform/core'
-import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
-import draco3d from 'draco3dgltf'
 import { buildCalibration, type MeasuredModel } from './lib/calibration'
-import { measureModel, readCalibration } from './lib/gltf-io'
+import { createGltfIO, listGlbs, measureModel, readCalibration } from './lib/gltf-io'
 import { backfillPrepared, compressOnce, preparedSteps, trimTempleTips } from './lib/model-prep'
 import { countErrors, formatFinding, lintModel } from './lib/model-lint'
 
@@ -29,18 +26,11 @@ async function main() {
     )
     process.exit(1)
   }
-  const io = new NodeIO()
-    .registerExtensions(ALL_EXTENSIONS)
-    .registerDependencies({
-      'draco3d.encoder': await draco3d.createEncoderModule(),
-      'draco3d.decoder': await draco3d.createDecoderModule()
-    })
+  const io = await createGltfIO({ encoder: true })
   mkdirSync(output, { recursive: true })
 
   const inputs = statSync(input).isDirectory()
-    ? readdirSync(input)
-        .filter((f) => extname(f).toLowerCase() === '.glb')
-        .map((f) => join(input, f))
+    ? listGlbs(input).map((f) => join(input, f))
     : [input]
 
   let lintErrors = 0
@@ -75,7 +65,7 @@ async function main() {
 
   if (calibration) {
     const models: MeasuredModel[] = []
-    for (const file of readdirSync(output).filter((f) => extname(f).toLowerCase() === '.glb').sort()) {
+    for (const file of listGlbs(output).sort()) {
       const model = measureModel(await io.read(join(output, file)), file)
       if (model) models.push(model)
     }
