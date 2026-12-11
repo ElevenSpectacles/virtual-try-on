@@ -46,7 +46,7 @@ describe('useFaceLandmarker', () => {
       'OffscreenCanvas',
       class {
         getContext() {
-          return {}
+          return { getExtension: () => null }
         }
       }
     )
@@ -143,12 +143,14 @@ describe('useFaceLandmarker', () => {
     expect(instances).toHaveLength(0)
   })
 
-  it('reports unsupported when OffscreenCanvas has no WebGL (Safari 16)', async () => {
+  it('reports unsupported when OffscreenCanvas has a 2d context but no WebGL (Safari 16)', async () => {
+    const requested: string[] = []
     vi.stubGlobal(
       'OffscreenCanvas',
       class {
-        getContext() {
-          return null
+        getContext(type: string) {
+          requested.push(type)
+          return type === '2d' ? {} : null
         }
       }
     )
@@ -158,9 +160,34 @@ describe('useFaceLandmarker', () => {
 
     await init()
 
+    expect(requested).toEqual(['webgl2', 'webgl'])
     expect(error.value).toBe('unsupported')
     expect(isReady.value).toBe(false)
     expect(instances).toHaveLength(0)
+  })
+
+  it('releases the WebGL context it creates for the support check', async () => {
+    const loseContext = vi.fn()
+    const getExtension = vi.fn(() => ({ loseContext }))
+    vi.stubGlobal(
+      'OffscreenCanvas',
+      class {
+        getContext() {
+          return { getExtension }
+        }
+      }
+    )
+
+    const videoRef = ref<HTMLVideoElement | null>(null)
+    const landmarker = useFaceLandmarker(videoRef)
+    const initPromise = landmarker.init()
+    await Promise.resolve()
+    latestWorker().emit({ type: 'ready' })
+    await initPromise
+
+    expect(getExtension).toHaveBeenCalledWith('WEBGL_lose_context')
+    expect(loseContext).toHaveBeenCalledTimes(1)
+    expect(landmarker.error.value).toBeNull()
   })
 
   it('loads the model and becomes ready', async () => {

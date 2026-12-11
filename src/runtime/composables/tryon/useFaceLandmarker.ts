@@ -54,7 +54,9 @@ function supportsMediaPipe(): boolean {
 function supportsOffscreenWebGL(): boolean {
   try {
     const canvas = new OffscreenCanvas(1, 1)
-    return (canvas.getContext('webgl2') ?? canvas.getContext('webgl')) !== null
+    const gl = canvas.getContext('webgl2') ?? canvas.getContext('webgl')
+    gl?.getExtension('WEBGL_lose_context')?.loseContext()
+    return gl !== null
   } catch {
     return false
   }
