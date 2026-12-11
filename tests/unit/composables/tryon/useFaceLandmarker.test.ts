@@ -42,7 +42,14 @@ describe('useFaceLandmarker', () => {
     vi.stubGlobal('window', globalThis)
     vi.stubGlobal('WebAssembly', { instantiate: vi.fn() })
     vi.stubGlobal('Worker', FakeWorker)
-    vi.stubGlobal('OffscreenCanvas', class {})
+    vi.stubGlobal(
+      'OffscreenCanvas',
+      class {
+        getContext() {
+          return {}
+        }
+      }
+    )
     vi.stubGlobal('createImageBitmap', vi.fn().mockResolvedValue(mockBitmap))
     vi.stubGlobal('requestAnimationFrame', vi.fn(() => 1))
     vi.stubGlobal('cancelAnimationFrame', vi.fn())
@@ -125,6 +132,26 @@ describe('useFaceLandmarker', () => {
 
   it('reports unsupported when WebAssembly is missing', async () => {
     vi.stubGlobal('WebAssembly', undefined)
+
+    const videoRef = ref<HTMLVideoElement | null>(null)
+    const { init, error, isReady } = useFaceLandmarker(videoRef)
+
+    await init()
+
+    expect(error.value).toBe('unsupported')
+    expect(isReady.value).toBe(false)
+    expect(instances).toHaveLength(0)
+  })
+
+  it('reports unsupported when OffscreenCanvas has no WebGL (Safari 16)', async () => {
+    vi.stubGlobal(
+      'OffscreenCanvas',
+      class {
+        getContext() {
+          return null
+        }
+      }
+    )
 
     const videoRef = ref<HTMLVideoElement | null>(null)
     const { init, error, isReady } = useFaceLandmarker(videoRef)
