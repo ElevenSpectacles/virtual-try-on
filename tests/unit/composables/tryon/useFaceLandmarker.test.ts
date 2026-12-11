@@ -42,7 +42,14 @@ describe('useFaceLandmarker', () => {
     vi.stubGlobal('window', globalThis)
     vi.stubGlobal('WebAssembly', { instantiate: vi.fn() })
     vi.stubGlobal('Worker', FakeWorker)
-    vi.stubGlobal('OffscreenCanvas', class {})
+    vi.stubGlobal(
+      'OffscreenCanvas',
+      class {
+        getContext() {
+          return { getExtension: () => null }
+        }
+      }
+    )
     vi.stubGlobal('createImageBitmap', vi.fn().mockResolvedValue(mockBitmap))
     vi.stubGlobal('requestAnimationFrame', vi.fn(() => 1))
     vi.stubGlobal('cancelAnimationFrame', vi.fn())
@@ -134,6 +141,53 @@ describe('useFaceLandmarker', () => {
     expect(error.value).toBe('unsupported')
     expect(isReady.value).toBe(false)
     expect(instances).toHaveLength(0)
+  })
+
+  it('reports unsupported when OffscreenCanvas has a 2d context but no WebGL (Safari 16)', async () => {
+    const requested: string[] = []
+    vi.stubGlobal(
+      'OffscreenCanvas',
+      class {
+        getContext(type: string) {
+          requested.push(type)
+          return type === '2d' ? {} : null
+        }
+      }
+    )
+
+    const videoRef = ref<HTMLVideoElement | null>(null)
+    const { init, error, isReady } = useFaceLandmarker(videoRef)
+
+    await init()
+
+    expect(requested).toEqual(['webgl2', 'webgl'])
+    expect(error.value).toBe('unsupported')
+    expect(isReady.value).toBe(false)
+    expect(instances).toHaveLength(0)
+  })
+
+  it('releases the WebGL context it creates for the support check', async () => {
+    const loseContext = vi.fn()
+    const getExtension = vi.fn(() => ({ loseContext }))
+    vi.stubGlobal(
+      'OffscreenCanvas',
+      class {
+        getContext() {
+          return { getExtension }
+        }
+      }
+    )
+
+    const videoRef = ref<HTMLVideoElement | null>(null)
+    const landmarker = useFaceLandmarker(videoRef)
+    const initPromise = landmarker.init()
+    await Promise.resolve()
+    latestWorker().emit({ type: 'ready' })
+    await initPromise
+
+    expect(getExtension).toHaveBeenCalledWith('WEBGL_lose_context')
+    expect(loseContext).toHaveBeenCalledTimes(1)
+    expect(landmarker.error.value).toBeNull()
   })
 
   it('loads the model and becomes ready', async () => {

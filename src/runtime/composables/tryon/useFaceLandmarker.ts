@@ -46,8 +46,20 @@ function supportsMediaPipe(): boolean {
     typeof window.WebAssembly.instantiate === 'function' &&
     typeof window.Worker !== 'undefined' &&
     typeof window.OffscreenCanvas !== 'undefined' &&
-    typeof window.createImageBitmap === 'function'
+    typeof window.createImageBitmap === 'function' &&
+    supportsOffscreenWebGL()
   )
+}
+
+function supportsOffscreenWebGL(): boolean {
+  try {
+    const canvas = new OffscreenCanvas(1, 1)
+    const gl = canvas.getContext('webgl2') ?? canvas.getContext('webgl')
+    gl?.getExtension('WEBGL_lose_context')?.loseContext()
+    return gl !== null
+  } catch {
+    return false
+  }
 }
 
 export function useFaceLandmarker(
