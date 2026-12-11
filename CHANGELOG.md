@@ -1,5 +1,14 @@
 # Changelog
 
+## [5.1.6](https://github.com/ElevenSpectacles/virtual-try-on/compare/v5.1.5...v5.1.6) (2026-12-11)
+
+
+### Bug Fixes
+
+* release the WebGL probe context and pin the check to WebGL ([022d4b9](https://github.com/ElevenSpectacles/virtual-try-on/commit/022d4b99326b09ed4c8eaef9fe48f46fc3808fdd))
+* treat OffscreenCanvas without WebGL as unsupported ([45cea1a](https://github.com/ElevenSpectacles/virtual-try-on/commit/45cea1a0129bfddbdb523824db79a3513530d4d8))
+* treat OffscreenCanvas without WebGL as unsupported ([04d930d](https://github.com/ElevenSpectacles/virtual-try-on/commit/04d930d39709adf0e730a51c0ee1d329200d453a))
+
 ## [5.1.5](https://github.com/ElevenSpectacles/virtual-try-on/compare/v5.1.4...v5.1.5) (2026-11-28)
 
 
