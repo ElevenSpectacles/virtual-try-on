@@ -149,6 +149,17 @@ const DEFAULT_WASM_BASE_PATH =
 const DEFAULT_MODEL_ASSET_PATH =
   'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'
 
+function supportsOffscreenWebGL2(): boolean {
+  try {
+    const gl = new OffscreenCanvas(1, 1).getContext('webgl2')
+    if (!gl) return false
+    gl.getExtension('WEBGL_lose_context')?.loseContext()
+    return true
+  } catch {
+    return false
+  }
+}
+
 async function init(basePath?: string, modelAssetPath?: string) {
   try {
     const { FilesetResolver, FaceLandmarker } =
@@ -173,18 +184,21 @@ async function init(basePath?: string, modelAssetPath?: string) {
       minTrackingConfidence: 0.3
     })
 
-    try {
-      const gpu: FaceLandmarkerInstance = await FaceLandmarker.createFromOptions(
-        vision,
-        landmarkerOptions('GPU')
-      )
-      faceLandmarker = gpu
-    } catch {
-      const cpu: FaceLandmarkerInstance = await FaceLandmarker.createFromOptions(
-        vision,
-        landmarkerOptions('CPU')
-      )
-      faceLandmarker = cpu
+    const createCpu = (): Promise<FaceLandmarkerInstance> =>
+      FaceLandmarker.createFromOptions(vision, landmarkerOptions('CPU'))
+
+    if (supportsOffscreenWebGL2()) {
+      try {
+        const gpu: FaceLandmarkerInstance = await FaceLandmarker.createFromOptions(
+          vision,
+          landmarkerOptions('GPU')
+        )
+        faceLandmarker = gpu
+      } catch {
+        faceLandmarker = await createCpu()
+      }
+    } else {
+      faceLandmarker = await createCpu()
     }
 
     post({ type: 'ready' })

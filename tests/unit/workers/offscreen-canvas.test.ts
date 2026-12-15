@@ -3,11 +3,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const CHROME_IOS_UA =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 27_2_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/158.0.8127.0 Mobile/15E148 Safari/604.1'
 
+let offscreenWebGL2 = true
+
 class FakeOffscreenCanvas {
   constructor(
     public width: number,
     public height: number
   ) {}
+
+  getContext(type: string) {
+    if (type === 'webgl2' && !offscreenWebGL2) return null
+    return { getExtension: () => null }
+  }
 }
 
 const created: { task: string; options: Record<string, unknown> }[] = []
@@ -47,6 +54,7 @@ describe('workers without a DOM (Chrome on iOS)', () => {
     vi.resetModules()
     created.length = 0
     failGpu = false
+    offscreenWebGL2 = true
     scope = Object.assign(new EventTarget(), { postMessage: vi.fn() })
     vi.stubGlobal('self', scope)
     vi.stubGlobal('document', undefined)
@@ -71,6 +79,13 @@ describe('workers without a DOM (Chrome on iOS)', () => {
       .toEqual(['GPU', 'CPU'])
     expect(created[1]!.options.canvas).toBeInstanceOf(FakeOffscreenCanvas)
     expect(created[1]!.options.canvas).not.toBe(created[0]!.options.canvas)
+  })
+
+  it('face landmarker skips GPU when OffscreenCanvas has no WebGL2 (Safari 16)', async () => {
+    offscreenWebGL2 = false
+    expect(await boot('face-landmarker.worker.ts')).toEqual({ type: 'ready' })
+    expect(created.map((c) => (c.options.baseOptions as { delegate: string }).delegate))
+      .toEqual(['CPU'])
   })
 
   it('hair segmenter passes its own OffscreenCanvas', async () => {
